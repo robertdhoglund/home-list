@@ -263,7 +263,8 @@ async function join(id) {
 }
 
 // START: the list id comes from the link's #part, or from the last visit.
-state.id = linkId(location.hash.slice(1)) || stored();
+const old = stored();   // an older version of this page stored a bare jsonblob id: the widget keeps that list under "home-" + id
+state.id = linkId(location.hash.slice(1)) || linkId(old ?? "") || (/^[A-Za-z0-9-]{8,64}$/.test(old ?? "") ? "home-" + old : null);
 if (state.id) { store(state.id); if (location.hash.slice(1) !== state.id) history.replaceState(null, "", "#" + state.id); }
 render(); load(false);
 setInterval(() => { if (document.visibilityState === "visible") load(true); }, 20000);
