@@ -94,8 +94,8 @@
 <div class="note" id="note" role="status" aria-live="polite"></div>
 <script>
 "use strict";
-// One jsonblob holds the list: {v: 1, items: [{id, t, k: "b"|"p"|"q", day, time, done, doneAt}]}. The same list as the Android widget.
-const API = "https://jsonblob.com/api/jsonBlob/";
+// One textdb.dev page holds the list: {v: 1, items: [{id, t, k: "b"|"p"|"q", day, time, done, doneAt}]}. The same list as the Android widget.
+const API = "https://textdb.dev/api/data/";
 const DAY = 86400000;
 const $ = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 const svg = (d, size = 20, extra = "") => { const w = $("span"); w.innerHTML = `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" ${extra}>${d}</svg>`; return w.firstChild; };
@@ -153,7 +153,8 @@ function parse(text) {
 }
 
 // THE SHARED LIST
-const linkId = text => /(?:jsonblob\.com\/(?:api\/jsonBlob\/)?|^#?)([A-Za-z0-9-]{8,64})\s*$/i.exec(String(text).trim())?.[1] ?? null;
+const linkId = text => { const s = String(text).trim(), t = /textdb\.dev\/(?:api\/)?data\/([A-Za-z0-9-]{8,80})/i.exec(s)?.[1], j = /jsonblob\.com\/(?:api\/jsonBlob\/)?([A-Za-z0-9-]{8,64})/i.exec(s)?.[1];
+  return t ?? (j ? "home-" + j : /^#?(home-[A-Za-z0-9-]{8,80})$/.exec(s)?.[1] ?? null); };
 const tidyOne = i => ({ id: String(i?.id ?? "").slice(0, 40), t: String(i?.t ?? "").slice(0, 500), k: ["b", "p", "q"].includes(i?.k) ? i.k : "b", day: Number.isFinite(i?.day) ? i.day : null,
   time: typeof i?.time === "string" ? i.time.slice(0, 5) : null, done: !!i?.done, doneAt: Number.isFinite(i?.doneAt) ? i.doneAt : null });
 const live = items => { const t0 = today(), now = Date.now(); return items.filter(i => i.id && i.t && !(i.k === "p" && i.day !== null && i.day < t0) && !(i.k === "b" && i.done && now - (i.doneAt ?? now) > DAY)); };
@@ -161,14 +162,16 @@ const state = { id: null, items: [], loaded: false, busy: false };
 function store(id) { try { localStorage.setItem("home-list", id); } catch {} }
 function stored() { try { return localStorage.getItem("home-list"); } catch { return null; } }
 async function pull(id) {
-  const r = await fetch(API + id, { headers: { Accept: "application/json" }, cache: "no-store" });
-  if (!r.ok) throw new Error(r.status === 404 ? "This list was not found" : "Could not load the list (" + r.status + ")");
-  const data = await r.json();
+  const r = await fetch(API + id, { cache: "no-store" });
+  if (!r.ok) throw new Error("Could not load the list (" + r.status + ")");
+  const text = await r.text();
+  if (!text.trim()) throw new Error("This list was not found");
+  let data; try { data = JSON.parse(text); } catch { data = null; }
   if (!Array.isArray(data?.items)) throw new Error("That link is not a home list");
   return data.items.map(tidyOne).slice(0, 100);
 }
 async function push(id, items) {
-  const r = await fetch(API + id, { method: "PUT", headers: { Accept: "application/json", "Content-Type": "application/json" }, body: JSON.stringify({ v: 1, items }) });
+  const r = await fetch(API + id, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ v: 1, items }) });
   if (!r.ok) throw new Error("Could not save (" + r.status + ")");
 }
 async function load(quiet) {
@@ -207,8 +210,8 @@ function render() {
 
   if (!state.id) {
     app.append($("div", "hero", "Join the list"));
-    const box = $("div", "join"); box.append($("h2", null, "Paste the list link"), $("p", null, "The jsonblob.com link from the widget's “Invite with link”."),
-      addBar("https://jsonblob.com/…", async text => { const id = linkId(text); if (!id) { note("That doesn't look like a list link"); return; } await join(id); }, "List link"));
+    const box = $("div", "join"); box.append($("h2", null, "Paste the list link"), $("p", null, "The textdb.dev link from the widget's “Invite with link”."),
+      addBar("https://textdb.dev/data/home-…", async text => { const id = linkId(text); if (!id) { note("That doesn't look like a list link"); return; } await join(id); }, "List link"));
     app.append(box); return;
   }
 
