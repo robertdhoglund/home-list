@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FBFAF7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121417" media="(prefers-color-scheme: dark)">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="referrer" content="no-referrer">
+<title>Home</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<style>
+  :root {
+    --ground: #FBFAF7; --ink: #1A1C1F; --soft: #565B63; --box: #F0EEE9; --track: #E2E0DA; --line: #D9D6CF;
+    --green: #2A7350; --on-green: #FFFFFF; --blue: #3059B0; --on-blue: #FFFFFF; --amber: #9A5F00; --on-amber: #FFFFFF;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --ground: #121417; --ink: #F2F3F5; --soft: #B3B8BF; --box: #1E2126; --track: #2C3036; --line: #2C3036;
+      --green: #86D6AB; --on-green: #0D2A1B; --blue: #A3BDFF; --on-blue: #0F1E3D; --amber: #F2C14E; --on-amber: #2E2100;
+    }
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; background: var(--ground); color: var(--ink); }
+  body { font: 15px/1.35 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; letter-spacing: 0; }
+  main { max-width: 520px; margin: 0 auto; padding: max(16px, env(safe-area-inset-top)) 20px calc(32px + env(safe-area-inset-bottom)); }
+  button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+  svg { display: block; }
+
+  .top { display: flex; align-items: center; height: 44px; gap: 4px; }
+  .label { flex: 1; color: var(--soft); font-size: 15px; }
+  .icon-btn { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; color: var(--soft); }
+  .icon-btn:active { background: var(--box); }
+  .icon-btn.spin svg { animation: spin .8s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .hero { font-size: 34px; font-weight: 700; line-height: 1.15; margin: 4px 0 16px; font-variant-numeric: tabular-nums; }
+
+  .add { display: flex; gap: 8px; align-items: center; margin-bottom: 20px; }
+  .add input { flex: 1; min-width: 0; height: 48px; border-radius: 24px; border: 0; background: var(--box); color: var(--ink);
+    font: inherit; font-size: 16px; padding: 0 18px; outline: none; }
+  .add input::placeholder { color: var(--soft); }
+  .add input:focus { box-shadow: inset 0 0 0 2px var(--line); }
+  .disc { width: 48px; height: 48px; flex: none; border-radius: 50%; background: var(--ink); color: var(--ground); display: grid; place-items: center; }
+  .disc:disabled { opacity: .4; }
+
+  .week { display: grid; grid-template-columns: repeat(7, 1fr); margin-bottom: 20px; text-align: center; }
+  .week .wd { font-size: 13px; color: var(--soft); }
+  .week .n { width: 32px; height: 32px; margin: 4px auto; border-radius: 50%; display: grid; place-items: center; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .week .today .n { background: var(--ink); color: var(--ground); }
+  .week .dot { width: 6px; height: 6px; margin: 0 auto; border-radius: 50%; background: var(--green); visibility: hidden; }
+  .week .has .dot { visibility: visible; }
+
+  .section { margin-bottom: 12px; }
+  .head { display: flex; align-items: center; height: 40px; }
+  .pill { font-size: 13px; font-weight: 600; padding: 3px 10px; border-radius: 999px; }
+  .pill.green { background: var(--green); color: var(--on-green); }
+  .pill.blue { background: var(--blue); color: var(--on-blue); }
+  .pill.amber { background: var(--amber); color: var(--on-amber); }
+  .count { margin-left: auto; font-size: 13px; color: var(--soft); font-variant-numeric: tabular-nums; }
+
+  .row { display: flex; align-items: center; gap: 12px; min-height: 48px; width: 100%; text-align: left; }
+  .row .t { flex: 1; min-width: 0; font-size: 16px; font-weight: 500; overflow-wrap: anywhere; padding: 6px 0; }
+  .tag { width: 56px; flex: none; font-size: 13px; font-weight: 600; color: var(--green); }
+  .time { color: var(--soft); font-weight: 500; margin-right: 6px; font-variant-numeric: tabular-nums; }
+  .ring { width: 24px; height: 24px; flex: none; border-radius: 50%; border: 2px solid var(--blue); display: grid; place-items: center; color: var(--on-blue); }
+  .done .ring { background: var(--blue); }
+  .done .t { color: var(--soft); text-decoration: line-through; }
+  .q { width: 24px; flex: none; color: var(--amber); }
+  .x { width: 40px; height: 40px; flex: none; display: grid; place-items: center; color: var(--soft); border-radius: 50%; margin-right: -8px; }
+  .x:active { background: var(--box); }
+  .quiet, .q.quiet { color: var(--soft); }
+  .quiet .t { font-size: 15px; }
+
+  .empty { background: var(--box); border-radius: 16px; padding: 18px; display: grid; gap: 14px; }
+  .empty .line { display: flex; align-items: center; gap: 12px; }
+  .empty .line .pill { width: 96px; text-align: center; }
+  .empty .line span:last-child { color: var(--soft); font-size: 13px; }
+
+  .join { background: var(--box); border-radius: 16px; padding: 20px; margin-top: 8px; }
+  .join h2 { font-size: 17px; margin: 0 0 6px; }
+  .join p { margin: 0 0 14px; color: var(--soft); }
+  .join .add { margin: 0; }
+  .join .add input { background: var(--ground); }
+
+  .note { position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom)); transform: translateX(-50%); max-width: 90vw;
+    background: var(--ink); color: var(--ground); padding: 10px 16px; border-radius: 12px; font-size: 14px; opacity: 0; transition: opacity .2s; pointer-events: none; }
+  .note.show { opacity: 1; }
+  .busy { opacity: .5; pointer-events: none; }
+</style>
+</head>
+<body>
+<main id="app"></main>
+<div class="note" id="note" role="status" aria-live="polite"></div>
+<script>
+"use strict";
+// One jsonblob holds the list: {v: 1, items: [{id, t, k: "b"|"p"|"q", day, time, done, doneAt}]}. The same list as the Android widget.
+const API = "https://jsonblob.com/api/jsonBlob/";
+const DAY = 86400000;
+const $ = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+const svg = (d, size = 20, extra = "") => { const w = $("span"); w.innerHTML = `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" ${extra}>${d}</svg>`; return w.firstChild; };
+const ICON = {
+  plus: '<path d="M12 5v14M5 12h14"/>', x: '<path d="M6 6l12 12M18 6L6 18"/>', check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+  refresh: '<path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/>', help: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6"/><circle cx="12" cy="17.2" r=".6" fill="currentColor"/>',
+  broom: '<path d="M14 4l-4 8"/><path d="M6 13h8l2 7H4z"/>',
+};
+
+// DATES: a day is the number of days since 1970-01-01, counted in the phone's own time zone.
+const dayAt = (y, m, d) => Date.UTC(y, m - 1, d) / DAY;
+const today = () => { const d = new Date(); return dayAt(d.getFullYear(), d.getMonth() + 1, d.getDate()); };
+const partsOf = day => { const d = new Date(day * DAY); return { year: d.getUTCFullYear(), month: d.getUTCMonth() + 1, n: d.getUTCDate(), weekday: d.getUTCDay() }; };
+const sayDay = (day, opts) => new Intl.DateTimeFormat("en-GB", { ...opts, timeZone: "UTC" }).format(new Date(day * DAY));
+const nextOccurrence = (month, n, t0) => { const year = partsOf(t0).year; for (let y = year; y <= year + 8; y++) { const day = dayAt(y, month, n); if (day >= t0 && partsOf(day).n === n) return day; } return NaN; };
+const nextWeekday = (wd, t0) => t0 + (wd - partsOf(t0).weekday + 7) % 7;
+const tagOf = (day, t0) => { const d = day - t0; return d === 0 ? "Today" : d === 1 ? "Tmrw" : d < 7 ? sayDay(day, { weekday: "short" }) : d < 28 ? sayDay(day, { weekday: "short", day: "numeric" }) : sayDay(day, { day: "numeric", month: "short" }); };
+
+// READING A TYPED LINE, the same rules as the widget: "? Sofa" is undecided, a line that starts with a day is a plan, else it is to buy.
+const WD = { sun: 0, sunday: 0, sön: 0, söndag: 0, mon: 1, monday: 1, mån: 1, måndag: 1, tue: 2, tues: 2, tuesday: 2, tis: 2, tisdag: 2, wed: 3, wednesday: 3, ons: 3, onsdag: 3,
+  thu: 4, thur: 4, thurs: 4, thursday: 4, tor: 4, tors: 4, torsdag: 4, fri: 5, friday: 5, fre: 5, fredag: 5, sat: 6, saturday: 6, lör: 6, lördag: 6 };
+const MO = { jan: 1, january: 1, januari: 1, feb: 2, february: 2, februari: 2, mar: 3, march: 3, mars: 3, apr: 4, april: 4, may: 5, maj: 5, jun: 6, june: 6, juni: 6, jul: 7, july: 7, juli: 7,
+  aug: 8, august: 8, augusti: 8, sep: 9, sept: 9, september: 9, oct: 10, okt: 10, october: 10, oktober: 10, nov: 11, november: 11, dec: 12, december: 12 };
+const get = (o, k) => (Object.hasOwn(o, k ?? "") ? o[k] : null);
+const clean = s => (s ?? "").toLowerCase().replace(/[.,:;]+$/, "");
+const num = s => (/^\d{1,2}(st|nd|rd|th|e|a)?$/.test(s) ? parseInt(s, 10) : null);
+const timeOf = (s, bare) => { const m = /^(\d{1,2})(?:[:.](\d{2}))?(am|pm)?$/.exec(s ?? ""); if (!m || (!bare && !m[2] && !m[3])) return null; let h = +m[1]; const min = +(m[2] ?? 0);
+  if (m[3] === "pm" && h < 12) h += 12; if (m[3] === "am" && h === 12) h = 0; return h < 24 && min < 60 ? String(h).padStart(2, "0") + ":" + String(min).padStart(2, "0") : null; };
+function parse(text) {
+  if (text.startsWith("?")) return { k: "q", t: text.slice(1).trim() || text };
+  const w = text.split(/\s+/), t0 = today(), a = clean(w[0]), b = clean(w[1]);
+  const dm = (n, mo, y) => { if (!(mo >= 1 && mo <= 12 && n >= 1 && n <= 31)) return NaN; if (y) { const day = dayAt(+y < 100 ? 2000 + +y : +y, mo, n); return partsOf(day).n === n ? day : NaN; } return nextOccurrence(mo, n, t0); };
+  const onDate = n => { const p = partsOf(t0); for (let k = 0; k < 3; k++) { const day = dayAt(p.year, p.month + k, n); if (partsOf(day).n === n && day >= t0) return day; } return NaN; };
+  let day = NaN, i = 0, m;
+  if (["today", "idag", "tonight", "ikväll"].includes(a)) { day = t0; i = 1; }
+  else if (["tomorrow", "tmrw", "imorgon"].includes(a)) { day = t0 + 1; i = 1; }
+  else if (a === "i" && b === "morgon") { day = t0 + 1; i = 2; }
+  else if ((m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(a))) { day = dayAt(+m[1], +m[2], +m[3]); i = 1; }
+  else if ((m = /^(\d{1,2})[/.](\d{1,2})(?:[/.](\d{2,4}))?$/.exec(a))) { day = dm(+m[1], +m[2], m[3]); i = 1; }
+  else if (num(a) && get(MO, b)) { day = dm(num(a), get(MO, b)); i = 2; }
+  else if (get(MO, a) && num(b)) { day = dm(num(b), get(MO, a)); i = 2; }
+  else if (get(WD, a) !== null) {
+    i = 1;
+    if ((m = /^(\d{1,2})[/.](\d{1,2})$/.exec(b))) { day = dm(+m[1], +m[2]); i = 2; }
+    else if (num(b) && get(MO, clean(w[2]))) { day = dm(num(b), get(MO, clean(w[2]))); i = 3; }
+    else if (num(b)) { day = onDate(num(b)); i = 2; }
+    else if (a !== "sun") day = nextWeekday(get(WD, a), t0);
+  }
+  if (!(day >= t0)) return { k: "b", t: text };
+  let time = null; const c = clean(w[i]);
+  if ((c === "kl" || c === "at") && timeOf(clean(w[i + 1]), true)) { time = timeOf(clean(w[i + 1]), true); i += 2; }
+  else if (timeOf(c, false)) { time = timeOf(c, false); i += 1; }
+  const rest = w.slice(i).join(" ").replace(/^[-–:,·]+\s*/, "").trim();
+  return rest ? { k: "p", t: rest, day, time } : { k: "b", t: text };
+}
+
+// THE SHARED LIST
+const linkId = text => /(?:jsonblob\.com\/(?:api\/jsonBlob\/)?|^#?)([A-Za-z0-9-]{8,64})\s*$/i.exec(String(text).trim())?.[1] ?? null;
+const tidyOne = i => ({ id: String(i?.id ?? "").slice(0, 40), t: String(i?.t ?? "").slice(0, 500), k: ["b", "p", "q"].includes(i?.k) ? i.k : "b", day: Number.isFinite(i?.day) ? i.day : null,
+  time: typeof i?.time === "string" ? i.time.slice(0, 5) : null, done: !!i?.done, doneAt: Number.isFinite(i?.doneAt) ? i.doneAt : null });
+const live = items => { const t0 = today(), now = Date.now(); return items.filter(i => i.id && i.t && !(i.k === "p" && i.day !== null && i.day < t0) && !(i.k === "b" && i.done && now - (i.doneAt ?? now) > DAY)); };
+const state = { id: null, items: [], loaded: false, busy: false };
+function store(id) { try { localStorage.setItem("home-list", id); } catch {} }
+function stored() { try { return localStorage.getItem("home-list"); } catch { return null; } }
+async function pull(id) {
+  const r = await fetch(API + id, { headers: { Accept: "application/json" }, cache: "no-store" });
+  if (!r.ok) throw new Error(r.status === 404 ? "This list was not found" : "Could not load the list (" + r.status + ")");
+  const data = await r.json();
+  if (!Array.isArray(data?.items)) throw new Error("That link is not a home list");
+  return data.items.map(tidyOne).slice(0, 100);
+}
+async function push(id, items) {
+  const r = await fetch(API + id, { method: "PUT", headers: { Accept: "application/json", "Content-Type": "application/json" }, body: JSON.stringify({ v: 1, items }) });
+  if (!r.ok) throw new Error("Could not save (" + r.status + ")");
+}
+async function load(quiet) {
+  if (!state.id || state.busy) return;
+  try { state.items = await pull(state.id); state.loaded = true; render(); }
+  catch (e) { if (!quiet) note(e.message); }
+}
+async function change(fn, optimistic = true) {   // read the newest list, change it, write it back: the widget's edits stay
+  if (!state.id) return;
+  if (optimistic) { state.items = live(fn(state.items)); render(); }
+  state.busy = true;
+  try { const items = live(fn(await pull(state.id))).slice(0, 100); await push(state.id, items); state.items = items; }
+  catch (e) { note(e.message); state.busy = false; await load(true); return; }
+  state.busy = false; render();
+}
+const newId = () => Math.random().toString(36).slice(2, 8) + Date.now().toString(36);
+
+// VIEW
+let noteTimer;
+function note(text) { const n = document.getElementById("note"); n.textContent = text; n.classList.add("show"); clearTimeout(noteTimer); noteTimer = setTimeout(() => n.classList.remove("show"), 3500); }
+function addBar(placeholder, onSubmit, label) {
+  const form = $("form", "add"), input = $("input"), btn = $("button", "disc");
+  input.type = "text"; input.placeholder = placeholder; input.enterKeyHint = "send"; input.autocomplete = "off"; input.maxLength = 500; input.setAttribute("aria-label", label);
+  btn.type = "submit"; btn.setAttribute("aria-label", "Add"); btn.append(svg(ICON.plus, 22, 'stroke-width="2.6"'));
+  form.append(input, btn);
+  form.addEventListener("submit", async ev => { ev.preventDefault(); const text = input.value.trim(); if (!text) return; btn.disabled = true;
+    try { await onSubmit(text); input.value = ""; } finally { btn.disabled = false; input.focus(); } });
+  return form;
+}
+function render() {
+  const app = document.getElementById("app"), focused = document.activeElement?.tagName === "INPUT" ? document.activeElement.value : null;
+  app.replaceChildren();
+  const top = $("div", "top"); top.append($("div", "label", "Home"));
+  if (state.id) { const r = $("button", "icon-btn" + (state.busy ? " spin" : "")); r.setAttribute("aria-label", "Refresh"); r.append(svg(ICON.refresh)); r.onclick = () => load(false); top.append(r); }
+  app.append(top);
+
+  if (!state.id) {
+    app.append($("div", "hero", "Join the list"));
+    const box = $("div", "join"); box.append($("h2", null, "Paste the list link"), $("p", null, "The jsonblob.com link from the widget's “Invite with link”."),
+      addBar("https://jsonblob.com/…", async text => { const id = linkId(text); if (!id) { note("That doesn't look like a list link"); return; } await join(id); }, "List link"));
+    app.append(box); return;
+  }
+
+  const all = live(state.items), t0 = today();
+  const plans = all.filter(i => i.k === "p").sort((a, b) => a.day - b.day || String(a.time ?? "").localeCompare(String(b.time ?? "")));
+  const buy = all.filter(i => i.k === "b"), open = all.filter(i => i.k === "q");
+  const left = buy.filter(i => !i.done).length, got = buy.length - left;
+  app.append($("div", "hero", !state.loaded ? "Loading…" : left ? left + " to buy" : all.length ? "Nothing to buy" : "Nothing yet"));
+  const bar = addBar("Milk · Fri 20 Dinner · ? Sofa", async text => {
+    const p = parse(text), item = { id: newId(), t: p.t.slice(0, 500), k: p.k, day: p.day ?? null, time: p.time ?? null, done: false, doneAt: null };
+    await change(items => [item, ...items]);
+  }, "Add to the list");
+  app.append(bar);
+  if (focused !== null) { const input = bar.querySelector("input"); input.value = focused; input.focus(); }
+
+  const week = $("div", "week");
+  for (let d = t0; d < t0 + 7; d++) {
+    const has = plans.some(p => p.day === d), cell = $("div", (d === t0 ? "today " : "") + (has ? "has" : ""));
+    cell.setAttribute("aria-label", sayDay(d, { weekday: "long", day: "numeric" }) + (has ? ", plans" : ""));
+    cell.append($("div", "wd", sayDay(d, { weekday: "narrow" })), $("div", "n", String(partsOf(d).n)), $("div", "dot"));
+    week.append(cell);
+  }
+  app.append(week);
+
+  if (!all.length) {
+    const box = $("div", "empty");
+    for (const [name, cls, says] of [["Coming up", "green", "Plans for you both"], ["To buy", "blue", "Tick when it's in the bag"], ["Undecided", "amber", "Still to settle"]]) {
+      const line = $("div", "line"); line.append($("span", "pill " + cls, name), $("span", null, says)); box.append(line);
+    }
+    app.append(box); return;
+  }
+  const section = (name, cls, n, rows) => { const s = $("section", "section"), h = $("div", "head"); h.append($("span", "pill " + cls, name)); if (n !== null) h.append($("span", "count", String(n))); s.append(h, ...rows); app.append(s); };
+  const xBtn = i => { const b = $("button", "x"); b.setAttribute("aria-label", "Remove, " + i.t); b.append(svg(ICON.x)); b.onclick = () => change(items => items.filter(x => x.id !== i.id)); return b; };
+  if (plans.length) section("Coming up", "green", plans.length, plans.map(i => {
+    const r = $("div", "row"), t = $("div", "t"); if (i.time) t.append($("span", "time", i.time)); t.append(document.createTextNode(i.t));
+    r.append($("div", "tag", tagOf(i.day, t0)), t, xBtn(i)); return r; }));
+  if (buy.length) section("To buy", "blue", null, [...buy.map(i => {
+    const r = $("button", "row" + (i.done ? " done" : "")), ring = $("span", "ring"); if (i.done) ring.append(svg(ICON.check, 14, 'stroke-width="3"'));
+    r.setAttribute("role", "checkbox"); r.setAttribute("aria-checked", String(i.done)); r.append(ring, $("span", "t", i.t));
+    r.onclick = () => change(items => items.map(x => (x.id === i.id ? { ...x, done: !x.done, doneAt: x.done ? null : Date.now() } : x))); return r; }),
+    ...(got ? [(() => { const r = $("button", "row quiet"); r.append($("span", "q quiet", null), $("span", "t", "Clear " + got + " bought")); r.firstChild.append(svg(ICON.broom)); r.onclick = () => change(items => items.filter(x => !(x.k === "b" && x.done))); return r; })()] : [])]);
+  if (open.length) section("Undecided", "amber", open.length, open.map(i => { const r = $("div", "row"), q = $("span", "q"); q.append(svg(ICON.help)); r.append(q, $("span", "t", i.t), xBtn(i)); return r; }));
+}
+async function join(id) {
+  const items = await pull(id).catch(e => { note(e.message); return null; });
+  if (!items) return;
+  state.id = id; state.items = items; state.loaded = true; store(id);
+  history.replaceState(null, "", "#" + id); render(); note("Joined. Add this page to your Home screen.");
+}
+
+// START: the list id comes from the link's #part, or from the last visit.
+state.id = linkId(location.hash.slice(1)) || stored();
+if (state.id) { store(state.id); if (location.hash.slice(1) !== state.id) history.replaceState(null, "", "#" + state.id); }
+render(); load(false);
+setInterval(() => { if (document.visibilityState === "visible") load(true); }, 20000);
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") { render(); load(true); } });
+addEventListener("hashchange", () => { const id = linkId(location.hash.slice(1)); if (id && id !== state.id) join(id); });
+</script>
+</body>
+</html>
